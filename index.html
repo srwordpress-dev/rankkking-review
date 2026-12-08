@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Rankkking on Google</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --blue:#1a73e8; --ink:#1f1f1f; --muted:#5f6368; --line:#e3e6ea; --bg:#f6f8fb; --green:#188038; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  .top { height:6px; background:var(--blue); }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 120px; }
+  h1 { font-size:30px; margin:8px 0 4px; text-align:center; letter-spacing:-.5px; }
+  .sub { text-align:center; margin:0; font-size:17px; font-weight:600; }
+  .sub2 { text-align:center; margin:4px 0 0; color:var(--muted); font-size:14px; }
+  .stars { text-align:center; color:#fbbc04; font-size:26px; letter-spacing:4px; margin:10px 0 4px; }
+  .steps { display:flex; gap:8px; margin:18px 0; }
+  .step { flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 8px; text-align:center; font-size:13px; color:var(--muted); }
+  .step b { display:block; color:var(--blue); font-size:18px; }
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .card { position:relative; text-align:left; width:100%; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:14px 14px 14px 16px; font:inherit; font-size:15px; line-height:1.45; color:var(--ink); cursor:pointer; transition:border-color .15s, background .15s, transform .1s; }
+  .card:active { transform:scale(.99); }
+  .card .tag { display:inline-block; margin-top:8px; font-size:12px; font-weight:600; color:var(--blue); }
+  .card.copied { border-color:var(--green); background:#f1f8f3; }
+  .card.copied .tag { color:var(--green); }
+  .own { margin-top:14px; text-align:center; font-size:14px; color:var(--muted); }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width:560px; margin:0 auto; }
+  .hint { font-size:13px; color:var(--muted); text-align:center; margin:0 0 8px; min-height:18px; }
+  .hint.ok { color:var(--green); font-weight:600; }
+  .go { display:block; width:100%; border:0; border-radius:12px; padding:15px; background:var(--blue); color:#fff; font:inherit; font-size:17px; font-weight:700; cursor:pointer; text-align:center; text-decoration:none; }
+  .toast { position:fixed; left:50%; top:20px; transform:translate(-50%,-80px); background:#202124; color:#fff; padding:10px 18px; border-radius:24px; font-size:14px; transition:transform .25s; z-index:10; }
+  .toast.show { transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<div class="top"></div>
+<div class="toast" id="toast">Review copied ✓</div>
+<main>
+  <h1>Rankkking</h1>
+  <p class="sub">Thank you for choosing us! 🙏</p>
+  <p class="sub2">Google par review dene mein sirf 30 second lagenge</p>
+  <div class="stars">★★★★★</div>
+
+  <div class="steps">
+    <div class="step"><b>1</b>Neeche se koi review tap karke copy karo</div>
+    <div class="step"><b>2</b>"Proceed" dabao</div>
+    <div class="step"><b>3</b>Stars do, paste karo, Post karo</div>
+  </div>
+
+  <div class="list" id="list"></div>
+  <p class="own">Apne words mein likhna chahte ho? Seedha "Proceed" dabao. Aap copy kiya review edit bhi kar sakte ho.</p>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <p class="hint" id="hint">Koi bhi review tap karke copy karo</p>
+  <a class="go" id="go" href="https://g.page/r/CZmgtnicHs73EAI/review" target="_blank" rel="noopener">Proceed to Google Review →</a>
+</div></div>
+
+<script>
+  // Reviews ki wording reviews.txt mein badlo (ek line = ek review).
+  // Neeche wali list sirf backup hai, agar reviews.txt load na ho.
+  const backupReviews = [
+    "Rankkking ki team ne hamari website ki Google ranking sach mein improve kar di. Kuch hi months mein organic traffic aur enquiries dono badh gaye. Highly recommended!",
+    "Very professional SEO team. They explained everything clearly, shared regular reports and delivered real results. Great experience working with Rankkking.",
+    "Best digital marketing agency I have worked with. Our keywords started ranking on the first page and the team is always quick to respond.",
+    "Team bahut supportive hai, har sawal ka jawab time pe dete hain. Hamare business ke leads pehle se kaafi zyada aa rahe hain. Thank you Rankkking!",
+    "Transparent work, honest advice and visible growth in traffic. Rankkking understands SEO really well. Would definitely recommend them.",
+    "We hired Rankkking for SEO and social media. Communication was smooth, deadlines were met and the results speak for themselves.",
+    "Great team with deep knowledge of Google ranking. Our Google Business Profile and website visibility improved a lot after working with them.",
+    "Rankkking ke saath kaam karke bahut accha laga. Strategy clear thi, monthly report milti thi aur results bhi dikhe. 100% recommend karta hoon.",
+    "Excellent service! The team is polite, responsive and genuinely cares about the client's growth. Our online presence is much stronger now.",
+    "Value for money SEO services. Rankkking helped us get more calls and website visitors without spending heavily on ads.",
+    "Professional, punctual and result-oriented team. They handled our website SEO and content perfectly. Very happy with Rankkking.",
+    "Bahut hi achhi agency hai. Website ka traffic double ho gaya aur Google pe hamara business ab easily dikhta hai. Shukriya team Rankkking!",
+    "Rankkking gave us a clear SEO roadmap and followed it properly. Regular updates, quick support and great results. Five stars from our side.",
+    "Smooth onboarding, friendly team and solid knowledge of digital marketing. Our sales enquiries from Google have grown steadily.",
+    "If you want real growth on Google, go with Rankkking. Hardworking team, honest reporting and long-term results."
+  ];
+
+  const list = document.getElementById('list');
+  const hint = document.getElementById('hint');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function render(reviews) {
+    list.innerHTML = '';
+    reviews.forEach((text) => {
+      const btn = document.createElement('button');
+      btn.className = 'card';
+      btn.type = 'button';
+      btn.innerHTML = '<span class="txt"></span><br><span class="tag">Tap to copy</span>';
+      btn.querySelector('.txt').textContent = text;
+      btn.addEventListener('click', () => copy(text, btn));
+      list.appendChild(btn);
+    });
+  }
+
+  render(backupReviews);
+  fetch('reviews.txt', { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : Promise.reject())
+    .then(t => {
+      const lines = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length) render(lines);
+    })
+    .catch(() => {});
+
+  async function copy(text, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    document.querySelectorAll('.card.copied').forEach(c => { c.classList.remove('copied'); c.querySelector('.tag').textContent = 'Tap to copy'; });
+    if (ok) {
+      btn.classList.add('copied');
+      btn.querySelector('.tag').textContent = '✓ Copied';
+      hint.textContent = 'Copied! Ab Proceed dabao, Google par paste karke Post karo';
+      hint.classList.add('ok');
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+    } else {
+      hint.textContent = 'Copy nahi hua. Text ko long-press karke copy karo';
+      hint.classList.remove('ok');
+    }
+  }
+</script>
+</body>
+</html>
